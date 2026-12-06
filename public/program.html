@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMS 16 프로그램</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div id="site-notice"></div>
+<div id="site-header"></div>
+
+<div class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Program at a Glance</span>
+    <h1 class="title">프로그램</h1>
+  </div>
+</div>
+
+<main class="wrap" style="padding-top:22px">
+  <div class="daytabs" role="tablist" aria-label="일자 선택" id="tabs"></div>
+  <div class="legend" aria-hidden="true">
+    <span><i style="background:var(--tint-indigo);border:1px solid var(--indigo)"></i>등록 · 기조강연</span>
+    <span><i style="background:var(--tint-pink);border:1px solid var(--pink)"></i>개·폐회식, 갈라 디너</span>
+    <span><i style="background:var(--tint-orange);border:1px solid var(--orange)"></i>세션</span>
+    <span><i style="background:#fff;border:1px solid var(--green)"></i>휴식 · 식사 · 포스터</span>
+  </div>
+  <div id="day" role="tabpanel" aria-live="polite"></div>
+</main>
+
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script>
+(function () {
+  var A = window.AMS;
+  var data = null, current = 1;
+  var KIND = { reg: 'k-reg', plenary: 'k-plenary', ceremony: 'k-ceremony', break: 'k-break', lunch: 'k-lunch', sessions: 'k-sessions' };
+
+  function venue(text, label) {
+    var v = A.el('div', null, 'venue');
+    v.appendChild(A.el('b', label || 'Venue'));
+    v.appendChild(document.createTextNode(text));
+    return v;
+  }
+
+  function renderRow(r, headerShown) {
+    var row = A.el('div', null, 'prow ' + (KIND[r.kind] || ''));
+    row.appendChild(A.el('div', r.t, 'time'));
+    var body = A.el('div', null, 'body');
+
+    if (r.kind === 'sessions') {
+      if (!headerShown.v) {
+        var head = A.el('div', null, 'roomhead');
+        head.appendChild(A.el('div', data.roomGroup, 'roomgroup'));
+        data.rooms.forEach(function (n) { head.appendChild(A.el('span', n, 'r')); });
+        body.appendChild(head);
+        headerShown.v = true;
+      }
+      var grid = A.el('div', null, 'sgrid');
+      r.items.forEach(function (it, i) {
+        var c = A.el('div', null, 'scell');
+        var t = A.el('span', 'Session ' + it.n);
+        if (it.italic) t.style.fontStyle = 'italic';
+        c.appendChild(t);
+        if (it.note) c.appendChild(A.el('div', it.note));
+        c.appendChild(A.el('div', data.rooms[i], 'room'));
+        grid.appendChild(c);
+      });
+      body.appendChild(grid);
+    } else if (r.kind === 'lunch') {
+      var split = A.el('div', null, r.side ? 'split' : '');
+      var left = A.el('div', null, 'main');
+      left.appendChild(A.el('div', r.title + ' / Poster Session', 'name'));
+      left.appendChild(A.el('div', 'Lunch: ' + r.venue + ' · Poster Session: ' + r.poster, 'who'));
+      split.appendChild(left);
+      if (r.side) {
+        var right = A.el('div', null, 'main');
+        right.appendChild(A.el('div', r.side.title, 'name'));
+        right.appendChild(A.el('div', 'Venue: ' + r.side.venue, 'who'));
+        split.appendChild(right);
+      }
+      split.style.width = '100%';
+      body.appendChild(split);
+    } else {
+      var main = A.el('div', null, 'main');
+      main.appendChild(A.el('div', r.title, 'name'));
+      if (r.speaker) main.appendChild(A.el('div', r.speaker, 'who'));
+      body.appendChild(main);
+      if (r.venue) body.appendChild(venue(r.venue));
+    }
+    row.appendChild(body);
+    return row;
+  }
+
+  function show(id) {
+    current = id;
+    var d = data.days.filter(function (x) { return x.id === id; })[0];
+    var box = document.getElementById('day');
+    box.textContent = '';
+    var headerShown = { v: false };
+    d.rows.forEach(function (r) { box.appendChild(renderRow(r, headerShown)); });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      b.setAttribute('aria-selected', String(Number(b.dataset.id) === id));
+    });
+    try { history.replaceState(null, '', '#day' + id); } catch (e) {}
+  }
+
+  A.getProgram().then(function (d) {
+    data = d;
+    var tabs = document.getElementById('tabs');
+    d.days.forEach(function (day) {
+      var b = A.el('button', day.label);
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.id = day.id;
+      b.addEventListener('click', function () { show(day.id); });
+      tabs.appendChild(b);
+    });
+    var m = /^#day([1-4])$/.exec(location.hash);
+    show(m ? Number(m[1]) : 1);
+  }).catch(function () {
+    document.getElementById('day').textContent = '프로그램을 불러오지 못했습니다. 서버가 실행 중인지 확인해 주세요.';
+  });
+})();
+</script>
+</body>
+</html>

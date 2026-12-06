@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMS 16 등록하기</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div id="site-notice"></div>
+<div id="site-header"></div>
+
+<div class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Online Registration</span>
+    <h1 class="title">등록하기</h1>
+  </div>
+</div>
+
+<main class="wrap" style="padding-top:22px">
+  <div class="warn" id="keywarn" hidden>토스 테스트 키가 설정되지 않았습니다. README의 3~4단계를 따라 .env 파일을 설정한 뒤 서버를 다시 시작해 주십시오.</div>
+  <div class="warn" id="closed" hidden>온라인 등록은 2026년 12월 1일부터 시작됩니다.</div>
+  <div class="warn" id="testbar" hidden>테스트 모드입니다. 등록 오픈 전이어도 등록 시기를 직접 선택해 결제 흐름을 확인할 수 있습니다.</div>
+
+  <form id="form" class="card" novalidate>
+    <div class="grid g2">
+      <div class="field"><label for="f-name">성명 (영문 권장)</label><input type="text" id="f-name" autocomplete="name"></div>
+      <div class="field"><label for="f-org">소속</label><input type="text" id="f-org" autocomplete="organization"></div>
+      <div class="field"><label for="f-email">이메일 (등록 완료 안내 수신)</label><input type="email" id="f-email" autocomplete="email"></div>
+      <div class="field"><label for="f-country">국가</label><input type="text" id="f-country" value="대한민국"></div>
+    </div>
+
+    <fieldset class="field" id="period-box" style="margin-top:18px" hidden>
+      <legend>등록 시기 (테스트 모드)</legend>
+      <div class="opts two" id="period-opts"></div>
+    </fieldset>
+
+    <fieldset class="field" style="margin-top:18px">
+      <legend>등록 구분</legend>
+      <div class="opts two" id="cat-opts"></div>
+      <div class="hint" id="period-note"></div>
+    </fieldset>
+
+    <div class="form-grid" style="margin-top:14px">
+      <div class="field" id="day-box" hidden>
+        <label for="f-day">참석일 (1일 참가자)</label>
+        <select id="f-day"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option></select>
+      </div>
+      <div class="field" id="comp-box" hidden>
+        <label for="f-comp">동반 대상 참가자 성명 (선택)</label>
+        <input type="text" id="f-comp">
+      </div>
+      <div class="field">
+        <label for="f-gala">갈라디너 티켓 수량</label>
+        <select id="f-gala"></select>
+      </div>
+      <div class="field full">
+        <label class="opt"><input type="checkbox" id="f-consent"> 개인정보 수집·이용에 동의합니다. (테스트용 문구)</label>
+      </div>
+    </div>
+
+    <div class="quote" aria-live="polite">
+      <div class="row"><span id="q-cat-label">등록비</span><span id="q-base"></span></div>
+      <div class="row"><span id="q-gala-label">갈라디너 티켓</span><span id="q-gala"></span></div>
+      <div class="row"><b>결제 금액</b><span class="total" id="q-total"></span></div>
+      <div class="hint">최종 금액은 서버에서 다시 계산됩니다.</div>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <div class="actions"><button class="btn" id="pay" type="submit">토스페이먼츠로 결제하기</button></div>
+  </form>
+</main>
+
+<div id="site-footer"></div>
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<script src="/js/common.js"></script>
+<script>
+(function () {
+  var A = window.AMS;
+  function $(s) { return document.querySelector(s); }
+  var cfg = null, period = 'early';
+
+  function val(name) { var c = document.querySelector('input[name=' + name + ']:checked'); return c ? c.value : ''; }
+
+  function radioCard(box, name, value, label, checked) {
+    var lab = A.el('label', null, 'opt');
+    var inp = document.createElement('input');
+    inp.type = 'radio'; inp.name = name; inp.value = value; inp.checked = checked;
+    lab.appendChild(inp);
+    lab.appendChild(A.el('span', label));
+    var price = A.el('span', '', 'price'); price.dataset.price = value;
+    lab.appendChild(price);
+    box.appendChild(lab);
+  }
+
+  function currentPeriod() { return cfg.testMode ? (val('period') || 'early') : (cfg.openStatus === 'regular' ? 'regular' : 'early'); }
+
+  function refresh() {
+    period = currentPeriod();
+    Array.prototype.forEach.call(document.querySelectorAll('#cat-opts .price'), function (p) {
+      p.textContent = A.won(cfg.fee[period][p.dataset.price]);
+    });
+    var cat = val('category');
+    var qty = Number($('#f-gala').value) || 0;
+    $('#day-box').hidden = cat !== 'oneday';
+    $('#comp-box').hidden = cat !== 'companion';
+    var base = cfg.fee[period][cat], gala = cfg.gala * qty;
+    $('#q-cat-label').textContent = cfg.categories[cat] + ' (' + cfg.periods[period] + ')';
+    $('#q-base').textContent = A.won(base);
+    $('#q-gala-label').textContent = '갈라디너 티켓 ' + qty + '매';
+    $('#q-gala').textContent = A.won(gala);
+    $('#q-total').textContent = A.won(base + gala);
+    $('#period-note').textContent = cfg.periods[period] + ' 요금 적용 (' + cfg.periodRange[period] + ')';
+  }
+
+  function setup() {
+    Object.keys(cfg.categories).forEach(function (k, i) { radioCard($('#cat-opts'), 'category', k, cfg.categories[k], i === 0); });
+    var g = $('#f-gala');
+    for (var n = 0; n <= cfg.galaMax; n++) g.appendChild(A.el('option', n + '매' + (n ? ' (' + A.won(cfg.gala * n) + ')' : ''))).value = n;
+    if (cfg.testMode) {
+      $('#period-box').hidden = false; $('#testbar').hidden = false;
+      Object.keys(cfg.periods).forEach(function (k, i) {
+        var lab = A.el('label', null, 'opt'); var inp = document.createElement('input');
+        inp.type = 'radio'; inp.name = 'period'; inp.value = k; inp.checked = i === 0;
+        lab.appendChild(inp); lab.appendChild(A.el('span', cfg.periods[k] + ' (' + cfg.periodRange[k] + ')'));
+        $('#period-opts').appendChild(lab);
+      });
+    } else if (cfg.openStatus === 'before') {
+      $('#closed').hidden = false; $('#pay').disabled = true;
+    }
+    $('#form').addEventListener('change', refresh);
+    refresh();
+    if (!cfg.clientKey || /여기에/.test(cfg.clientKey)) $('#keywarn').hidden = false;
+  }
+
+  $('#form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var err = $('#err'), btn = $('#pay');
+    err.textContent = '';
+    if (!cfg.clientKey || /여기에/.test(cfg.clientKey)) { err.textContent = '토스 테스트 키가 설정되지 않았습니다. README를 확인해 주세요.'; return; }
+    if (typeof TossPayments !== 'function') { err.textContent = '토스 결제 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'; return; }
+    var cat = val('category');
+    var body = {
+      name: $('#f-name').value, org: $('#f-org').value, email: $('#f-email').value, country: $('#f-country').value,
+      category: cat, galaQty: Number($('#f-gala').value) || 0, consent: $('#f-consent').checked
+    };
+    if (cfg.testMode) body.period = val('period');
+    if (cat === 'oneday') body.day = Number($('#f-day').value);
+    if (cat === 'companion') body.companionOf = $('#f-comp').value;
+
+    btn.disabled = true; btn.textContent = '주문 생성 중…';
+    fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || '주문 생성에 실패했습니다.'); return d; }); })
+      .then(function (order) {
+        var payment = TossPayments(cfg.clientKey).payment({ customerKey: order.customerKey });
+        return payment.requestPayment({
+          method: 'CARD',
+          amount: { currency: 'KRW', value: order.amount },
+          orderId: order.orderId,
+          orderName: order.orderName,
+          successUrl: location.origin + '/success.html',
+          failUrl: location.origin + '/fail.html',
+          customerEmail: order.customerEmail,
+          customerName: order.customerName
+        });
+      })
+      .catch(function (e) {
+        err.textContent = e && e.code === 'USER_CANCEL' ? '결제를 취소하셨습니다.' : (e && e.message) || '결제를 시작하지 못했습니다.';
+      })
+      .then(function () { btn.disabled = cfg.openStatus === 'before' && !cfg.testMode; btn.textContent = '토스페이먼츠로 결제하기'; });
+  });
+
+  A.getConfig().then(function (c) { cfg = c; setup(); }).catch(function () {
+    $('#err').textContent = '서버와 연결하지 못했습니다. 서버가 실행 중인지 확인해 주세요.';
+  });
+})();
+</script>
+</body>
+</html>

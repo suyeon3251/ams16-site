@@ -1,0 +1,381 @@
+{
+ "roomGroup": "Function Room level 14",
+ "rooms": [
+  "Manhattan II & III",
+  "Bronx III",
+  "Bronx V",
+  "Manhattan VI & VII",
+  "Manhattan VIII",
+  "Bronx VI"
+ ],
+ "days": [
+  {
+   "id": 1,
+   "label": "Day 1",
+   "rows": [
+    {
+     "t": "15:00 - 19:00",
+     "kind": "reg",
+     "title": "Pre-Registration",
+     "venue": "Foyer Manhattan Ballroom"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "label": "Day 2",
+   "rows": [
+    {
+     "t": "08:00 - 09:00",
+     "kind": "reg",
+     "title": "Registration",
+     "venue": "Foyer Manhattan Ballroom"
+    },
+    {
+     "t": "09:00 - 10:00",
+     "kind": "ceremony",
+     "title": "Opening Ceremony",
+     "venue": "Manhattan II & III"
+    },
+    {
+     "t": "10:00 - 10:30",
+     "kind": "break",
+     "title": "Morning Refreshments & Poster Session",
+     "venue": "Foyer Manhattan Ballroom"
+    },
+    {
+     "t": "10:30 - 11:15",
+     "kind": "plenary",
+     "title": "Plenary Session 1: Polymeric Nano-composite Membranes for H₂ Purification and Separation and CO₂ Capture from Flue Gas",
+     "speaker": "Prof. Neal Tai-Shung Chung (National Taiwan University of Science and Technology, Taiwan)",
+     "venue": "Manhattan II & III"
+    },
+    {
+     "t": "11:15 - 12:00",
+     "kind": "plenary",
+     "title": "Plenary Session 2: Ion-conducting Membranes for Efficient Separation and Energy Applications",
+     "speaker": "Prof. Huanting Wang (Monash University, Australia)",
+     "venue": "Manhattan II & III"
+    },
+    {
+     "t": "12:00 - 13:00",
+     "kind": "sessions",
+     "items": [
+      {
+       "n": 1
+      },
+      {
+       "n": 2
+      },
+      {
+       "n": 3
+      },
+      {
+       "n": 4
+      },
+      {
+       "n": 5
+      },
+      {
+       "n": 6
+      }
+     ]
+    },
+    {
+     "t": "13:00 - 14:00",
+     "kind": "lunch",
+     "title": "Lunch",
+     "venue": "Manhattan I & Club Lounge",
+     "poster": "Foyer Manhattan Ballroom"
+    },
+    {
+     "t": "14:00 - 16:05",
+     "kind": "sessions",
+     "items": [
+      {
+       "n": 7
+      },
+      {
+       "n": 8
+      },
+      {
+       "n": 9
+      },
+      {
+       "n": 10
+      },
+      {
+       "n": 11
+      },
+      {
+       "n": 12
+      }
+     ]
+    },
+    {
+     "t": "15:40 - 15:55",
+     "kind": "break",
+     "title": "Afternoon Refreshments & Poster Session",
+     "venue": "Foyer Manhattan Ballroom"
+    },
+    {
+     "t": "15:55 - 17:25",
+     "kind": "sessions",
+     "items": [
+      {
+       "n": 13
+      },
+      {
+       "n": 14
+      },
+      {
+       "n": 15
+      },
+      {
+       "n": 16
+      },
+      {
+       "n": 17
+      },
+      {
+       "n": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "label": "Day 3",
+   "rows": [
+    {
+     "t": "08:30 - 09:15",
+     "kind": "plenary",
+     "title": "Plenary Session 3: Recent Progresses in Membrane Preparation and Characterization",
+     "speaker": "Prof. Takeshi Matsuura (University of Ottawa, Canada)",
+     "venue": "Manhattan II & III"
+    },
+    {
+     "t": "09:15 - 10:00",
+     "kind": "plenary",
+     "title": "Plenary Session 4: Membrane Distillation Technology-Why Nanofibrous Membranes?",
+     "speaker": "Prof. Mohamed Khayet (Complutense University of Madrid, Spain)",
+     "venue": "Manhattan II & III"
+    },
+    {
+     "t": "10:00 - 10:30",
+     "kind": "break",
+     "title": "Morning Refreshments & Poster Session",
+     "venue": "Foyer Manhattan Ballroom"
+    },
+    {
+     "t": "10:30 - 12:40",
+     "kind": "sessions",
+     "items": [
+      {
+       "n": 19,
+       "note": "(WA-MS)"
+      },
+      {
+       "n": 20
+      },
+      {
+       "n": 21,
+       "italic": true
+      },
+      {
+       "n": 22
+      },
+      {
+       "n": 23
+      },
+      {
+       "n": 24
+      }
+     ]
+    },
+    {
+     "t": "12:40 - 14:00",
+     "kind": "lunch",
+     "title": "Lunch",
+     "venue": "Manhattan I & Club Lounge",
+     "poster": "Foyer Manhattan Ballroom",
+     "side": {
+      "title": "AMS Council Luncheon & Meeting - Closed Session",
+      "venue": "Bronx 1 & Bronx II"
+     }
+    },
+    {
+     "t": "14:00 - 15:35",
+     "kind": "sessions",
+     "items": [
+      {
+       "n": 25
+      },
+      {
+       "n": 26
+      },
+      {
+       "n": 27
+      },
+      {
+       "n": 28
+      },
+      {
+       "n": 29
+      },
+      {
+       "n": 30
+      }
+     ]
+    },
+    {
+     "t": "15:35 - 15:50",
+     "kind": "break",
+     "title": "Afternoon Refreshments & Poster Session",
+     "venue": "Foyer Manhattan Ballroom"
+    },
+    {
+     "t": "15:50 - 16:55",
+     "kind": "sessions",
+     "items": [
+      {
+       "n": 31
+      },
+      {
+       "n": 32
+      },
+      {
+       "n": 33
+      },
+      {
+       "n": 34
+      },
+      {
+       "n": 35
+      },
+      {
+       "n": 36
+      }
+     ]
+    },
+    {
+     "t": "20:00 - 22:30",
+     "kind": "ceremony",
+     "title": "Gala Dinner and Cultural Performances",
+     "venue": "Manhattan II"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "label": "Day 4",
+   "rows": [
+    {
+     "t": "08:30 - 09:15",
+     "kind": "plenary",
+     "title": "Plenary Session 5: Membrane Technology in Addressing Global Warming",
+     "speaker": "Professor Dr. Sang Yong Nam (Gyeongsang National University, South Korea)",
+     "venue": "Manhattan II & III"
+    },
+    {
+     "t": "09:15 - 10:30",
+     "kind": "sessions",
+     "items": [
+      {
+       "n": 37
+      },
+      {
+       "n": 38
+      },
+      {
+       "n": 39
+      },
+      {
+       "n": 40
+      },
+      {
+       "n": 41
+      },
+      {
+       "n": 42
+      }
+     ]
+    },
+    {
+     "t": "10:30 - 11:00",
+     "kind": "break",
+     "title": "Morning Refreshments & Poster Session",
+     "venue": "Foyer Manhattan Ballroom"
+    },
+    {
+     "t": "11:00 - 12:35",
+     "kind": "sessions",
+     "items": [
+      {
+       "n": 43
+      },
+      {
+       "n": 44
+      },
+      {
+       "n": 45
+      },
+      {
+       "n": 46
+      },
+      {
+       "n": 47
+      },
+      {
+       "n": 48
+      }
+     ]
+    },
+    {
+     "t": "12:35 - 14:00",
+     "kind": "lunch",
+     "title": "Lunch",
+     "venue": "Manhattan I & Club Lounge",
+     "poster": "Foyer Manhattan Ballroom"
+    },
+    {
+     "t": "14:00 - 15:35",
+     "kind": "sessions",
+     "items": [
+      {
+       "n": 49
+      },
+      {
+       "n": 50
+      },
+      {
+       "n": 51
+      },
+      {
+       "n": 52
+      },
+      {
+       "n": 53
+      },
+      {
+       "n": 54
+      }
+     ]
+    },
+    {
+     "t": "15:35 - 16:00",
+     "kind": "break",
+     "title": "Afternoon Refreshments",
+     "venue": "Foyer Manhattan Ballroom"
+    },
+    {
+     "t": "16:00 - 17:00",
+     "kind": "ceremony",
+     "title": "Closing Ceremony",
+     "venue": "Manhattan II & III"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMS 16 결제 실패</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div id="site-notice"></div>
+<div id="site-header"></div>
+<div class="page-head"><div class="wrap"><span class="eyebrow">Registration</span><h1 class="title">결제 결과</h1></div></div>
+<main class="wrap" style="padding-top:22px">
+  <section class="card">
+    <h2>결제가 완료되지 않았습니다</h2>
+    <p class="err" id="msg"></p>
+    <p class="hint" id="code"></p>
+    <div class="actions"><a class="btn" href="/register.html">다시 시도하기</a></div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  document.getElementById('msg').textContent = p.get('message') || '결제가 취소되었거나 실패했습니다.';
+  if (p.get('code')) document.getElementById('code').textContent = '오류 코드: ' + p.get('code');
+})();
+</script>
+</body>
+</html>

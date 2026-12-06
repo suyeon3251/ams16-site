@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMS 16 결제 확인</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div id="site-notice"></div>
+<div id="site-header"></div>
+<div class="page-head"><div class="wrap"><span class="eyebrow">Registration</span><h1 class="title">결제 결과</h1></div></div>
+<main class="wrap" style="padding-top:22px">
+  <section class="card" id="wait"><h2>결제를 확인하고 있습니다…</h2><p>이 화면을 닫지 말고 잠시 기다려 주십시오.</p></section>
+  <section class="card" id="ok" hidden>
+    <h2 style="color:var(--indigo)">등록이 완료되었습니다 <span class="hint">STEP 04 · Registration Complete</span></h2>
+    <div class="receipt" style="margin-top:14px"><div class="hint">등록번호</div><div class="no" id="no"></div><div id="detail"></div></div>
+    <p class="hint" id="mailnote"></p>
+    <div class="actions"><a class="btn" href="/">메인으로</a><a class="btn alt" id="rcpt" href="#" target="_blank" rel="noopener" hidden>매출전표 보기</a></div>
+  </section>
+  <section class="card" id="ng" hidden>
+    <h2>결제 승인에 실패했습니다</h2>
+    <p class="err" id="msg"></p>
+    <div class="actions"><a class="btn" href="/register.html">다시 시도하기</a></div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script>
+(function () {
+  var A = window.AMS, $ = function (s) { return document.querySelector(s); };
+  var p = new URLSearchParams(location.search);
+  function fail(m) { $('#wait').hidden = true; $('#ng').hidden = false; $('#msg').textContent = m; }
+  if (!p.get('paymentKey') || !p.get('orderId')) { fail('결제 정보가 없습니다. 등록하기 화면에서 다시 진행해 주세요.'); return; }
+  fetch('/api/payments/confirm', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ paymentKey: p.get('paymentKey'), orderId: p.get('orderId'), amount: Number(p.get('amount')) })
+  }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d.ok) { fail(d.message || '결제 승인에 실패했습니다.'); return; }
+    var r = d.receipt;
+    $('#wait').hidden = true; $('#ok').hidden = false;
+    $('#no').textContent = r.registrationNo;
+    var list = [['성명', r.name], ['소속', r.org], ['등록 구분', r.categoryLabel + (r.day ? ' (Day ' + r.day + ')' : '')]];
+    if (r.companionOf) list.push(['동반 대상', r.companionOf]);
+    list = list.concat([['등록 시기', r.periodLabel], ['갈라디너 티켓', r.galaQty + '매'], ['결제 수단', r.method], ['결제 금액', A.won(r.amount)], ['승인 일시', new Date(r.approvedAt).toLocaleString('ko-KR')]]);
+    A.rows($('#detail'), list);
+    $('#mailnote').textContent = r.mailSent
+      ? '등록 완료 안내 메일을 ' + r.email + ' 로 발송했습니다.'
+      : '이 시스템은 메일 발송이 설정되어 있지 않아 안내 메일이 발송되지 않았습니다. (README의 메일 설정 참고)';
+    if (r.receiptUrl && /^https:\/\//.test(r.receiptUrl)) { $('#rcpt').href = r.receiptUrl; $('#rcpt').hidden = false; }
+  }).catch(function () { fail('서버와 통신하지 못했습니다. 잠시 후 이 화면을 새로고침해 주세요.'); });
+})();
+</script>
+</body>
+</html>

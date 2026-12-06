@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMS 16 등록안내</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div id="site-notice"></div>
+<div id="site-header"></div>
+
+<div class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Registration</span>
+    <h1 class="title">등록안내</h1>
+  </div>
+</div>
+
+<main class="wrap" style="padding-top:26px">
+  <div class="card deadline">
+    <div class="lbl">사전등록 마감일</div>
+    <div class="big">2027년 5월 31일 (월)</div>
+    <a class="btn indigo" href="/register.html">사전등록 바로가기</a>
+  </div>
+
+  <section class="block" aria-labelledby="h-steps" style="padding-top:34px">
+    <h2 class="sr" id="h-steps">등록 절차</h2>
+    <div class="grid g4">
+      <div class="card step s1">
+        <span class="no">STEP 01</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3a3f55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 12l3 3 5-6M9 20h6M12 16v4"/></svg>
+        <h3>온라인 등록</h3><small>Online Registration</small>
+      </div>
+      <div class="card step s2">
+        <span class="no">STEP 02</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#b33c35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 10v8M14.5 11.5c-.6-.8-4-1.2-4 .8 0 2.2 4 1.2 4 3.4 0 2-3.6 1.8-4.4.6"/></svg>
+        <h3>결제 진행</h3><small>Payment</small>
+      </div>
+      <div class="card step s3">
+        <span class="no">STEP 03</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4b5d9d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        <h3>등록 완료 이메일 수령*</h3><small>Confirmation E-mail</small>
+      </div>
+      <div class="card step s4">
+        <span class="no">STEP 04</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#b8672a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 12h6M9 15h3"/></svg>
+        <h3>등록완료</h3><small>Registration Complete</small>
+      </div>
+    </div>
+    <p class="note">* 등록 완료 이메일은 등록 시 입력하신 이메일 주소로 발송됩니다.</p>
+  </section>
+
+  <section class="block" aria-labelledby="h-fee" style="padding-top:26px">
+    <div class="feewrap">
+      <table class="fee" id="fee">
+        <caption id="h-fee">등록비 안내</caption>
+        <thead><tr><th scope="col">등록구분</th><th scope="col">사전등록<small id="r-early"></small></th><th scope="col">정규 등록<small id="r-regular"></small></th></tr></thead>
+        <tbody id="fee-body"></tbody>
+      </table>
+    </div>
+    <p class="note">모든 금액은 원화(KRW) 기준입니다.</p>
+    <div class="cta-row"><a class="btn" href="/register.html">등록하기</a></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script>
+(function () {
+  var A = window.AMS;
+  A.getConfig().then(function (c) {
+    document.getElementById('r-early').textContent = '(' + c.periodRange.early.replace('~', '~') + ')';
+    document.getElementById('r-regular').textContent = '(' + c.periodRange.regular + ')';
+    var tb = document.getElementById('fee-body');
+    Object.keys(c.categories).forEach(function (k) {
+      var tr = document.createElement('tr');
+      var th = A.el('th', c.categories[k]); th.scope = 'row'; tr.appendChild(th);
+      tr.appendChild(A.el('td', 'KRW ' + c.fee.early[k].toLocaleString('en-US')));
+      tr.appendChild(A.el('td', 'KRW ' + c.fee.regular[k].toLocaleString('en-US')));
+      tb.appendChild(tr);
+    });
+    var tr = document.createElement('tr');
+    var th = A.el('th', '갈라디너 티켓'); th.scope = 'row'; tr.appendChild(th);
+    var td = A.el('td', 'KRW ' + c.gala.toLocaleString('en-US')); td.colSpan = 2; tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>

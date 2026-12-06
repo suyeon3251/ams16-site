@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMS 16 등록 현황 (관리자)</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div id="site-notice"></div>
+<div id="site-header"></div>
+<div class="page-head"><div class="wrap"><span class="eyebrow">Admin</span><h1 class="title">등록 현황</h1></div></div>
+<main class="wrap" style="padding-top:22px">
+  <form class="card" id="login" style="max-width:420px">
+    <div class="field"><label for="pw">관리자 비밀번호</label><input type="password" id="pw" autocomplete="current-password"></div>
+    <div class="err" id="err" role="alert"></div>
+    <div class="actions"><button class="btn indigo" type="submit">확인</button></div>
+  </form>
+
+  <section class="card" id="panel" hidden>
+    <div class="stats">
+      <div class="stat">등록 완료<b id="s-count">0</b></div>
+      <div class="stat">결제 합계<b id="s-sum">0원</b></div>
+      <div class="stat">갈라디너 티켓<b id="s-gala">0매</b></div>
+      <div class="stat">미결제 주문<b id="s-pend">0건</b></div>
+    </div>
+    <div class="tablewrap">
+      <table class="list">
+        <thead><tr><th>등록번호</th><th>성명</th><th>소속</th><th>이메일</th><th>등록구분</th><th>시기</th><th>갈라</th><th>금액</th><th>결제수단</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="actions"><button class="btn alt" id="csv" type="button">CSV 내려받기</button><button class="btn alt" id="reload" type="button">새로고침</button></div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script>
+(function () {
+  var A = window.AMS, $ = function (s) { return document.querySelector(s); };
+  var pw = '';
+  function load() {
+    return fetch('/api/admin/registrations', { headers: { 'x-admin-password': pw } }).then(function (r) {
+      return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || '불러오지 못했습니다.'); return d; });
+    });
+  }
+  function render(d) {
+    $('#login').hidden = true; $('#panel').hidden = false;
+    $('#s-count').textContent = d.rows.length + '명';
+    $('#s-sum').textContent = A.won(d.total);
+    $('#s-gala').textContent = d.gala + '매';
+    $('#s-pend').textContent = d.pending + '건';
+    var tb = $('#tbody'); tb.textContent = '';
+    if (!d.rows.length) { var tr0 = document.createElement('tr'); var td0 = A.el('td', '아직 결제 완료된 등록이 없습니다.'); td0.colSpan = 9; tr0.appendChild(td0); tb.appendChild(tr0); }
+    d.rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      [r.registrationNo, r.name, r.org, r.email, r.categoryLabel + (r.day ? ' (Day ' + r.day + ')' : ''), r.periodLabel, r.galaQty, A.won(r.amount), r.method].forEach(function (t) { tr.appendChild(A.el('td', t)); });
+      tb.appendChild(tr);
+    });
+  }
+  $('#login').addEventListener('submit', function (ev) {
+    ev.preventDefault(); pw = $('#pw').value; $('#err').textContent = '';
+    load().then(render).catch(function (e) { $('#err').textContent = e.message; });
+  });
+  $('#reload').addEventListener('click', function () { load().then(render); });
+  $('#csv').addEventListener('click', function () {
+    fetch('/api/admin/registrations.csv', { headers: { 'x-admin-password': pw } }).then(function (r) { return r.blob(); }).then(function (b) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ams16-registrations.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  });
+})();
+</script>
+</body>
+</html>
